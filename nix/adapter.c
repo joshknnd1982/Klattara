@@ -12,6 +12,7 @@ const int sdm_charset = SDM_UTF8;
 const int sdm_max_chunk = 600;
 const int sdm_gap_ms = 0;                /* its sentences bring their own pauses */
 const int sdm_cut_at_marks = 1;
+const char *const sdm_names = "";
 static KlattaraEngine *h;
 
 const SdmVoice *sdm_voices(int *n)
@@ -117,11 +118,18 @@ int sdm_speak(const char *text, const SdmParams *p, const int *offs, const int *
     int rc;
     if (!t) return -1;
     /* "[:" starts Klattara's own commands, and this is someone else's text */
-    if (!OPT(O_RAW)) for (c = t; *c; c++) if (*c == '[') *c = '('; else if (*c == ']') *c = ')';
+    for (c = t; *c && !OPT(O_RAW); c++) {
+        if (*c == '[') *c = '(';
+        else if (*c == ']') *c = ')';
+    }
     dress(p->voice);
     klattara_set_rate(h, pow(2, (p->rate - 50) / (p->rate > 50 ? 20.0 : 50.0)));
     klattara_set_pitch(h, within(klattara_voice_pitch(p->voice) * pow(2, (p->pitch - 50) / 50.0), 40, 550));
-    if (OPT(O_WPM)) klattara_set_rate(h, within(OPT(O_WPM), 30, 1920) / 200);
+    if (OPT(O_WPM)) {
+        char cmd[32];
+        snprintf(cmd, sizeof cmd, "[:speed %d]", OPT(O_WPM) < 30 ? 30 : OPT(O_WPM));
+        klattara_speak(h, cmd, KLATTARA_READ_TEXT, silent, NULL);
+    }
     if (OPT(O_HERTZ)) klattara_set_pitch(h, within(OPT(O_HERTZ), 40, 550));
     klattara_set_inflection(h, p->range <= 50 ? klattara_voice_inflection(p->voice) * p->range / 50.0
         : klattara_voice_inflection(p->voice) + (2.5 - klattara_voice_inflection(p->voice)) * (p->range - 50) / 50.0);
