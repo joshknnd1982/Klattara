@@ -329,6 +329,37 @@ The tools in src/tools measure how clear the voice is, using a speech recognizer
 - src/tools: Python tools for measuring clarity and for rebuilding the data.
 - src/research: a list of the papers the engine is based on, with where to get each one. The papers themselves are not included.
 
+## Sona Linux and NixOS
+
+Klattara speaks on [Sona Linux](https://www.sonalinux.com) and NixOS (64-bit PCs) through Speech Dispatcher, so Linda, Orca and Fenrir can use it.
+
+1. From the release named "Sona Linux and NixOS" on the [releases page](https://github.com/joshknnd1982/Klattara/releases), download `klattara-1.9.7-x86_64-linux.nix-closure.xz` and `klattara-1.9.7-x86_64-linux.store-path.txt`.
+2. In a terminal, in the folder with both files:
+
+   ```sh
+   xz -dc klattara-1.9.7-x86_64-linux.nix-closure.xz | sudo nix-store --import
+   nix profile add $(cat klattara-1.9.7-x86_64-linux.store-path.txt)
+   klattara-voice-setup
+   ```
+
+   Instead of the last command you can use the new menu entry, "Set up the Klattara voice".
+
+3. Choose the voice in Sona Manager, Speech, or try it: `spd-say -o klattara hello`
+
+`klattara-voice-setup --remove` takes the voice out again.
+
+Fenrir, the screen reader of the text consoles, runs as root and has a Speech Dispatcher of its own. `klattara-voice-setup --console` adds the voice there too; it asks for your password. On NixOS, [nixos-module.nix](nixos-module.nix) adds the voice for everybody on the computer.
+
+Rate, pitch, volume, voice and language are set in the screen reader. The engine's own settings have a command, and a change is heard in the next words spoken:
+
+```sh
+klattara-settings                 # lists them, and what they are now
+klattara-settings EndPause 100   # changes one
+klattara-settings --help          # says the rest
+```
+
+To build it yourself instead, in this folder: `nix-build -E 'with import <nixpkgs> { }; callPackage ./package.nix { }'`
+
 ## Credits
 
 - Dennis Klatt's papers on formant synthesis, segment durations and synthesis by rule are the foundation of the engine. src/research/README.md lists every paper used.
