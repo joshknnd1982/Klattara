@@ -9,10 +9,11 @@
 
 const char *const sdm_name = "klattara";
 const int sdm_charset = SDM_UTF8;
-const int sdm_max_chunk = 600;
+const int sdm_max_chunk = 300;
 const int sdm_gap_ms = 0;                /* its sentences bring their own pauses */
 const int sdm_cut_at_marks = 1;
 const char *const sdm_names = "";
+const int sdm_has_pitch = 1;
 static KlattaraEngine *h;
 
 const SdmVoice *sdm_voices(int *n)
