@@ -7,9 +7,9 @@
 #   bin/sd_klattara            a Speech Dispatcher module (nix/), which stays
 #                              loaded and so starts sooner than the generic one
 #   bin/klattara-voice-setup   adds the voices to your own Speech Dispatcher
+#   bin/klattara-settings      the engine's own settings
 #   lib/libklattara.so, include/klattara.h   the library
-# A NixOS module can use passthru.speechdModules and the files under libexec
-# and etc instead.
+# nixos-module.nix adds the voices for everybody on a computer.
 { lib, stdenv, rustPlatform, python3, coreutils }:
 
 rustPlatform.buildRustPackage {
@@ -41,7 +41,7 @@ rustPlatform.buildRustPackage {
     install -Dm644 nix/klattara.conf $out/etc/speech-dispatcher/modules/klattara.conf
     install -Dm644 src/plat/windows/klattara.h $out/include/klattara.h
     install -Dm644 LICENSE THIRD-PARTY-NOTICES.txt -t $out/share/doc/klattara
-    for f in voice-setup; do
+    for f in voice-setup settings; do
       substitute nix/$f.sh $out/bin/klattara-$f \
         --subst-var-by shell ${stdenv.shell} --subst-var out \
         --subst-var-by coreutils ${coreutils} --subst-var-by module klattara \

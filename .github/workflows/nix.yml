@@ -41,6 +41,9 @@ jobs:
             let pkgs = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/${{ env.NIXPKGS_REV }}.tar.gz") { };
             in pkgs.symlinkJoin { name = "speech-tools"; paths = with pkgs; [ speechd pulseaudio python3 ]; }' \
             --command env HEARD=$PWD/heard.wav sh nix/test_server.sh ./result klattara klattara
+      - name: Measure how quickly it answers
+        if: success() || failure()
+        run: python3 nix/test_latency.py ./result/bin/sd_klattara
       - name: Write down what was heard
         continue-on-error: true
         run: |
