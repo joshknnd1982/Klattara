@@ -25,7 +25,7 @@ rustPlatform.buildRustPackage {
   postBuild = ''
     so=$(find target -name libklattara.so -path '*release*' | head -1)
     $CC -std=gnu11 -O2 -Wall -Wextra -Inix -Isrc/plat/windows -o sd_klattara \
-      nix/sd_engine.c nix/adapter.c "$so" -Wl,-rpath,$out/lib -lpthread -lm
+      nix/sd_engine.c nix/adapter.c -L"$(dirname "$so")" -lklattara -Wl,-rpath,$out/lib -lpthread -lm
   '';
 
   postCheck = ''
@@ -35,6 +35,7 @@ rustPlatform.buildRustPackage {
 
   postInstall = ''
     install -Dm755 sd_klattara $out/bin/sd_klattara
+    test -e $out/lib/libklattara.so
     mkdir -p $out/libexec/speech-dispatcher-modules
     ln -s $out/bin/sd_klattara $out/libexec/speech-dispatcher-modules/sd_klattara
     install -Dm644 nix/klattara.conf $out/etc/speech-dispatcher/modules/klattara.conf
@@ -47,6 +48,12 @@ rustPlatform.buildRustPackage {
         --subst-var-by command klattara --subst-var-by title "Klattara"
       chmod 755 $out/bin/klattara-$f
     done
+  '';
+
+  # the installed module must find the installed library
+  doInstallCheck = true;
+  installCheckPhase = ''
+    env -u LD_LIBRARY_PATH $out/bin/sd_klattara --voices
   '';
 
   passthru.speechdModules = [ "klattara" ];
