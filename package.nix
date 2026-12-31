@@ -48,6 +48,9 @@ rustPlatform.buildRustPackage {
         --subst-var-by command klattara --subst-var-by title "Klattara"
       chmod 755 $out/bin/klattara-$f
     done
+    mkdir -p $out/share/applications
+    substitute nix/voice-setup.desktop $out/share/applications/klattara-voice-setup.desktop \
+      --subst-var-by command klattara --subst-var-by title "Klattara"
   '';
 
   # the installed module must find the installed library
